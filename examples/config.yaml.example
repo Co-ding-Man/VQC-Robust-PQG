@@ -1,0 +1,267 @@
+# Canonical workflow config template for users
+#
+#
+# 推荐用法：
+# 1. 复制本文件到你自己的工作目录，例如：
+#      scratch/my_exp/config.yaml
+# 2. 按需修改数据路径、模型规模、输出目录与诊断开关
+# 3. 再运行：
+#      conda activate vqc-robust-pqg
+#      python scripts/run_workflow.py --config scratch/my_exp/config.yaml --run-dir scratch/my_exp/outputs/workflow-001
+#
+# 若你只想先查看线路结构，而不运行训练，可执行：
+#      python scripts/print_circuit.py --config scratch/my_exp/config.yaml
+#
+# 路径规则说明：
+# - 大多数 *_path / *_dir / *_file / *_files 字段会相对“本 YAML 所在目录”解析
+# - 因此建议把该文件和实验输出目录放在同一工作目录下，便于迁移和复现
+
+experiment:
+  # 本次实验名称，会出现在 run_name_pattern、summary、manifest 等工件里。
+  name: my-mq-workflow
+
+  # 人类可读说明，建议记录“为什么做这次实验”。
+  description: User-facing canonical template for QCRL training, RIPV, validation, and diagnostics.
+
+  # 标签只用于检索和记录，不直接改变训练逻辑。
+  tags: [template, canonical, mq]
+
+  # 控制数据划分、参数初始化等带随机性的步骤。
+  seed: 42
+
+  # 自由备注区，适合写实验目的或差异点。
+  notes: >
+    Copy this file into your own scratch directory and edit paths, model size,
+    and diagnostics switches before running train_qcrl or run_workflow.
+
+data:
+  # 当前示例文件放在 `examples/` 下，因此这里默认指向：
+  #   examples/generated_sqr_dataset/dataset_full.npz
+  # 如果你把本文件复制到其他目录，请记得同步修改该路径。
+  qcrl_dataset_files:
+    - generated_sqr_dataset/dataset_full.npz
+
+  # 可选元数据文件；当前主流程不是强依赖项。
+  metadata_path: null
+
+  # 当前 canonical QCRL 流程默认学习的成本名称。
+  cost_name_expected: psd_loss_total
+
+  # 数据集中必需字段名。一般保持默认即可。
+  required_keys:
+    controls: controls
+    costs: costs
+
+  # 可选字段：不会阻塞主流程，但能为分析和追踪保留更多信息。
+  optional_keys:
+    theta: theta
+    fidelity: fidelity
+    sample_id: sample_id
+    source_tag: source_tag
+    meta_json: meta_json
+
+  schema:
+    control_dim: 7
+    controls_dtype: float64
+    costs_dtype: float64
+
+  split:
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    shuffle: true
+    seed: 42
+
+  sampling:
+    # null = 使用全部样本。
+    max_samples: null
+    sample_strategy: random_subset
+
+transforms:
+  input:
+    # 当前实现实际使用的输入变换字段主要是：name / clip / target_range。
+    name: featurewise_affine_to_pi
+    clip: true
+    target_range: [-3.141592653589793, 3.141592653589793]
+
+  target:
+    # 当前实现只需要目标变换名称；统计量会在训练阶段自动拟合。
+    name: minmax_to_minus_one_one
+
+model:
+  # 当前推荐从 small_reupload_ring 起步；若要增强表达能力，可试 medium_reupload_cz、hierarchical_bridge_cnot。
+  name: small_reupload_ring
+  framework: mindquantum
+  dtype: float64
+  input_dim: 7
+  n_qubits: 4
+  n_blocks: 2
+
+  encoding:
+    # 对 small_reupload_ring 来说，当前实现真正使用的是 layout。
+    layout:
+      - [q0, a0, ry]
+      - [q0, a1, rz]
+      - [q1, a2, ry]
+      - [q1, a3, rz]
+      - [q2, phi1, ry]
+      - [q2, phi2, rz]
+      - [q3, phi3, ry]
+      - [q3, a0, rz]
+
+  variational:
+    single_qubit_gates: [rx, ry, rz]
+    entanglement_edges:
+      - [q0, q1]
+      - [q1, q2]
+      - [q2, q3]
+      - [q3, q0]
+    parameter_prefix: theta
+
+  readout:
+    head_type: linear_z_expectation
+    observables: [z0, z1, z2, z3]
+    bias: 0.0
+    trainable_weights: true
+    trainable_bias: true
+
+  print_circuit:
+    # 训练启动时自动打印并导出 MindQuantum 电路摘要。
+    enabled: true
+    style: text
+    show_input_symbols: true
+    show_parameter_symbols: true
+    save_to: circuits/
+
+train:
+  backend: mq_minimal
+  batch_size: 8
+  epochs: 12
+  seed: 42
+
+  optimizer:
+    lr: 0.01
+    weight_decay: 0.0
+
+  # 当前 mq_minimal 训练实现会使用 train.init.std。
+  init:
+    std: 0.02
+
+  scheduler:
+    enabled: false
+    warmup_epochs: 0
+    min_lr: 0.000001
+
+  loss:
+    name: mse
+
+  gradient_clip:
+    enabled: true
+    max_norm: 1.0
+
+  early_stopping:
+    enabled: true
+    patience: 4
+
+eval:
+  # 当前训练入口会固定导出标准预测工件；这里主要保留梯度对比开关。
+  export_gradients:
+    enabled: false
+    sample_count: 8
+
+oracles:
+  theta:
+    # 当前流程固定使用内置 pulse-area theta oracle。
+    enabled: true
+
+  reference_cost:
+    enabled: true
+    objective_name: psd_loss_total
+
+ripv:
+  # 若不想每次在 CLI 传 checkpoint，也可以写在这里。
+  model_checkpoint: null
+
+  initial_control:
+    # 推荐直接用 canonical seed 文件。
+    source: npz
+
+    # inline_control 在 source=inline 时生效，这里保留是为了方便手写起点。
+    inline_control:
+      [
+        -0.40744107961654663,
+        -1.3113945722579956,
+        -1.058724045753479,
+        -0.2616201639175415,
+        0.16287045180797577,
+        0.2996143102645874,
+        -0.3080027401447296,
+      ]
+
+    file_path: ../src/reference/sqr/assets/Rx_robust_seed.npz
+    theta0: 3.141592653589793
+
+  theta_scan:
+    start: 3.141592653589793
+    target: 6.283185307179586
+    delta: 0.02
+
+  projector:
+    orthogonalization: gram_schmidt
+    norm_epsilon: 1.0e-12
+
+  stability:
+    denominator_epsilon: 1.0e-12
+    max_steps: 200
+    stop_on_nan: true
+    stop_on_theta_overshoot: true
+
+  gradient_compare:
+    # true 时，会在 surrogate RIPV 完成后导出 value/gradient comparison 工件。
+    enabled: false
+
+validation:
+  interpolation_kind: linear
+
+  noise:
+    num_samples: 500
+    seed: 42
+
+  noise_strengths: [0.0, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04]
+
+  landscape:
+    n_thetas: 8
+
+  baseline:
+    enabled: true
+    mode: dc_enveloped_rx
+
+  export:
+    # 当前校验器要求该字段存在；主流程也会导出 landscape NPZ。
+    landscape_npz: true
+
+viz:
+  # 预留给未来图形开关；当前 canonical 主流程暂无此部分实现。
+  enabled: false
+
+runtime:
+  # 当前校验器要求默认浮点精度为 float64。
+  default_float_dtype: float64
+
+artifacts:
+  # 若不额外传 --run-dir，所有输出会落到：
+  #   <config所在目录>/outputs/<run_name_pattern>/
+  root_dir: outputs/
+
+  # 自动目录名适合单步调试；多步 workflow 更推荐显式传共享 run_dir。
+  run_name_pattern: "{date}-{experiment_name}-{model_name}"
+
+  directories:
+    checkpoints: checkpoints
+    metrics: metrics
+    predictions: predictions
+    ripv: ripv
+    plots: plots
+    configs: configs
+    logs: logs
+  landscape:

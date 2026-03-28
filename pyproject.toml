@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vqc-robust-pqg"
+version = "0.1.0"
+description = "Variational quantum circuit based robust pulse generation for single-qubit gate control."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "VQC robust PQG contributors" }
+]
+dependencies = [
+  "numpy==1.26.4",
+  "scipy==1.17.0",
+  "matplotlib==3.10.8",
+  "PyYAML==6.0.3",
+  "tqdm==4.67.3",
+  "jax==0.7.0",
+  "jaxlib==0.7.0",
+  "optax==0.2.5",
+  "mindspore==2.8.0",
+  "mindquantum==0.11.0",
+]
+keywords = [
+  "quantum-control",
+  "variational-quantum-circuit",
+  "mindquantum",
+  "jax",
+  "robustness",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+notebook = [
+  "ipykernel>=6",
+  "jupyterlab>=4",
+]
+test = [
+  "pytest>=8",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "rpqg*"]
+exclude = ["tests*", "scratch*", "examples*", "mindquantum-master-docs*"]

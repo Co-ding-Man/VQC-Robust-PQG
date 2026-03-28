@@ -1,0 +1,14 @@
+# 最小运行时依赖（适合基于源码目录直接复现实验）
+# 推荐优先使用 environment.yml；如不使用 Conda，可改用：
+#   pip install -r requirements.txt
+
+numpy==1.26.4
+scipy==1.17.0
+matplotlib==3.10.8
+PyYAML==6.0.3
+tqdm==4.67.3
+jax==0.7.0
+jaxlib==0.7.0
+optax==0.2.5
+mindspore==2.8.0
+mindquantum==0.11.0

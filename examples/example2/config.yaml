@@ -1,0 +1,165 @@
+experiment:
+  name: hierarchical-bridge-2layers
+  description: Six-qubit hierarchical bridge CNOT ansatz with linear Z readout.
+  tags:
+  - mq
+  - hierarchical
+  - staged
+  - linear-z
+  seed: 42
+  notes: 'Numerical experiments illustrated in the paper. 
+
+    '
+data:
+  qcrl_dataset_files:
+  - ../generated_sqr_dataset/dataset_full.npz
+  metadata_path: null
+  cost_name_expected: psd_loss_total
+  required_keys:
+    controls: controls
+    costs: costs
+  optional_keys:
+    theta: theta
+    fidelity: fidelity
+    sample_id: sample_id
+    source_tag: source_tag
+    meta_json: meta_json
+  schema:
+    control_dim: 7
+    controls_dtype: float64
+    costs_dtype: float64
+  split:
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    shuffle: true
+    seed: 42
+  sampling:
+    max_samples: 512
+    sample_strategy: random_subset
+transforms:
+  input:
+    name: featurewise_affine_to_pi
+    clip: true
+    target_range:
+    - -3.141592653589793
+    - 3.141592653589793
+  target:
+    name: minmax_to_minus_one_one
+model:
+  name: hierarchical_bridge_cnot
+  framework: mindquantum
+  dtype: float64
+  input_dim: 7
+  n_qubits: 6
+  n_blocks: 2
+  encoding:
+    reupload:
+      enabled: true
+      n_reupload_layers: 1
+      scope: full
+  readout:
+    head_type: linear_z_expectation
+    observables:
+    - z0
+    - z1
+    - z2
+    - z3
+    - z4
+    - z5
+    bias: 0.0
+    trainable_weights: true
+    trainable_bias: true
+  print_circuit:
+    enabled: true
+    style: text
+    show_input_symbols: true
+    show_parameter_symbols: true
+    save_to: circuits/
+train:
+  backend: mq_minimal
+  batch_size: 8
+  epochs: 500
+  seed: 42
+  optimizer:
+    lr: 0.01
+    weight_decay: 0.0
+  init:
+    std: 0.02
+  scheduler:
+    enabled: false
+    warmup_epochs: 0
+    min_lr: 1.0e-06
+  loss:
+    name: mse
+  gradient_clip:
+    enabled: true
+    max_norm: 1.0
+  early_stopping:
+    enabled: true
+    patience: 4
+eval:
+  export_gradients:
+    enabled: true
+    sample_count: 8
+oracles:
+  theta:
+    enabled: true
+  reference_cost:
+    enabled: true
+    objective_name: psd_loss_total
+ripv:
+  model_checkpoint: null
+  initial_control:
+    source: npz
+    inline_control:
+    - -0.40744107961654663
+    - -1.3113945722579956
+    - -1.058724045753479
+    - -0.2616201639175415
+    - 0.16287045180797577
+    - 0.2996143102645874
+    - -0.3080027401447296
+    file_path: ../../src/reference/sqr/assets/Rx_robust_seed.npz
+    theta0: 3.141592653589793
+  theta_scan:
+    start: 3.141592653589793
+    target: 6.283185307179586
+    delta: 0.02
+  projector:
+    orthogonalization: gram_schmidt
+    norm_epsilon: 1.0e-12
+  stability:
+    denominator_epsilon: 1.0e-12
+    max_steps: 200
+    stop_on_nan: true
+    stop_on_theta_overshoot: true
+  gradient_compare:
+    enabled: true
+validation:
+  interpolation_kind: linear
+  noise:
+    num_samples: 500
+    seed: 42
+  noise_strengths: [0.0, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04]
+  landscape:
+    n_thetas: 11
+  baseline:
+    enabled: true
+    mode: dc_enveloped_rx
+  export:
+    landscape_npz: true
+viz:
+  enabled: false
+runtime:
+  default_float_dtype: float64
+artifacts:
+  root_dir: outputs/
+  run_name_pattern: '{date}-{experiment_name}-{model_name}'
+  directories:
+    checkpoints: checkpoints
+    metrics: metrics
+    predictions: predictions
+    ripv: ripv
+    plots: plots
+    configs: configs

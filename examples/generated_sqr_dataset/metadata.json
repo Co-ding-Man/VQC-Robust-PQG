@@ -1,0 +1,174 @@
+{
+  "created_at": "2026-03-22T04:18:35.015634+00:00",
+  "generator": "src.reference.sqr.dataset_generation",
+  "artifact_format": "canonical_qcrl_dataset_npz",
+  "reference_model": "src.reference.sqr",
+  "feature_names": [
+    "a0",
+    "a1",
+    "a2",
+    "a3",
+    "phi1",
+    "phi2",
+    "phi3"
+  ],
+  "n_params": 7,
+  "dataset_size": 10000,
+  "batch_size": 128,
+  "random_seed": 42,
+  "save_components": true,
+  "sampling": {
+    "mode": "local-gaussian",
+    "reference_params_path": "D:\\CodeSpace\\VQC_robust_PQG\\src\\reference\\sqr\\assets\\Rx_robust_params.npy",
+    "reference_params": [
+      -0.40744107961654663,
+      -1.3113945722579956,
+      -1.058724045753479,
+      -0.2616201639175415,
+      0.16287045180797577,
+      0.2996143102645874,
+      -0.3080027401447296
+    ],
+    "lower_bounds": [
+      -0.6474410796165466,
+      -1.6713945722579955,
+      -1.4187240457534789,
+      -0.6216201639175415,
+      -0.7371295481920241,
+      -0.6003856897354125,
+      -1.2080027401447295
+    ],
+    "upper_bounds": [
+      -0.16744107961654664,
+      -0.9513945722579956,
+      -0.698724045753479,
+      0.09837983608245848,
+      1.0628704518079757,
+      1.1996143102645873,
+      0.5919972598552703
+    ],
+    "local_sigma": null,
+    "local_uniform_delta": null
+  },
+  "split_ratios": {
+    "train": 0.8,
+    "val": 0.1,
+    "test": 0.1
+  },
+  "split_sizes": {
+    "train": 8000,
+    "val": 1000,
+    "test": 1000
+  },
+  "loss": {
+    "target_area": 3.141592653589793,
+    "alpha": 0.0001,
+    "beta": 0.0001,
+    "gamma": 0.03,
+    "cost_name": "psd_loss_total"
+  },
+  "dynamics": {
+    "num_noise_channels": 1,
+    "num_frequency_points_roi": 1002,
+    "num_frequency_points_env": 5001,
+    "num_time_steps": 500,
+    "time_horizon": 50.0
+  },
+  "controls_summary": {
+    "a0": {
+      "min": -0.6474410796165466,
+      "max": -0.16744107961654664,
+      "mean": -0.4067727018027963,
+      "std": 0.08043654252820802
+    },
+    "a1": {
+      "min": -1.6713945722579955,
+      "max": -0.9513945722579956,
+      "mean": -1.3113809912650365,
+      "std": 0.11897031415870925
+    },
+    "a2": {
+      "min": -1.4187240457534789,
+      "max": -0.698724045753479,
+      "mean": -1.059466654790926,
+      "std": 0.1205185526967409
+    },
+    "a3": {
+      "min": -0.6216201639175415,
+      "max": 0.09837983608245848,
+      "mean": -0.2608309920395958,
+      "std": 0.12117638930832357
+    },
+    "phi1": {
+      "min": -0.7371295481920241,
+      "max": 1.0628704518079761,
+      "mean": 0.16376968552277588,
+      "std": 0.2986187288823849
+    },
+    "phi2": {
+      "min": -0.6003856897354125,
+      "max": 1.1996143102645878,
+      "mean": 0.3008771443891784,
+      "std": 0.2993748104841989
+    },
+    "phi3": {
+      "min": -1.2080027401447295,
+      "max": 0.5919972598552703,
+      "mean": -0.31324846397784095,
+      "std": 0.2992669570783673
+    }
+  },
+  "metrics_summary": {
+    "psd_loss_total": {
+      "min": 2.0967488838991217,
+      "max": 81.54612266801831,
+      "mean": 19.00133228452709,
+      "std": 12.178941299133191
+    },
+    "total_loss": {
+      "min": 0.10894778520324387,
+      "max": 144.5136777130107,
+      "mean": 10.218614361412943,
+      "std": 13.643570439906872
+    },
+    "smooth_loss": {
+      "min": 2.9262850834547445,
+      "max": 21.223866942491675,
+      "mean": 6.854329158422585,
+      "std": 1.8648525448748872
+    },
+    "pulse_area_loss": {
+      "min": 1.434181159465172e-09,
+      "max": 144.05473794891174,
+      "mean": 9.647806880221845,
+      "std": 13.651802028368333
+    },
+    "psd_loss_weighted": {
+      "min": 0.06290246651697365,
+      "max": 2.446383680040549,
+      "mean": 0.5700399685358127,
+      "std": 0.36536823897399573
+    },
+    "amp_loss": {
+      "min": 0.20354495485060073,
+      "max": 3.083817113483529,
+      "mean": 0.8207973944092323,
+      "std": 0.39519458466909085
+    },
+    "pulse_area": {
+      "min": -8.860687877580595,
+      "max": 12.932112320418423,
+      "mean": 2.4499036919623967,
+      "std": 3.0280973003826444
+    }
+  },
+  "artifacts": {
+    "full_dataset_npz": "scratch\\generated_sqr_dataset\\dataset_full.npz",
+    "split_dataset_npz": {
+      "train": "scratch\\generated_sqr_dataset\\train.npz",
+      "val": "scratch\\generated_sqr_dataset\\val.npz",
+      "test": "scratch\\generated_sqr_dataset\\test.npz"
+    },
+    "metadata_json": "scratch\\generated_sqr_dataset\\metadata.json"
+  }
+}

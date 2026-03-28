@@ -1,0 +1,24 @@
+# 推荐的 Conda 复现实验环境（Windows / CPU 已验证）
+# 创建方式：conda env create -f environment.yml
+# 激活方式：conda activate vqc-robust-pqg
+name: vqc-robust-pqg
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - numpy=1.26.4
+  - scipy=1.17.0
+  - matplotlib=3.10.8
+  - pyyaml=6.0.3
+  - pip:
+      - tqdm==4.67.3
+      - jax==0.7.0
+      - jaxlib==0.7.0
+      - optax==0.2.5
+      - mindspore==2.8.0
+      - mindquantum==0.11.0
+# 说明：
+# - 该文件面向主流程复现，未默认包含 Jupyter / Notebook 扩展。
+# - 若你需要交互式实验，可额外安装 ipykernel 与 jupyterlab。
+# - 若在其他操作系统或 GPU 环境复现，请保持上述关键版本一致，并优先参考 MindSpore / MindQuantum 官方安装说明。
